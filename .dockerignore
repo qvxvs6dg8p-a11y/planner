@@ -12,3 +12,6 @@ tests
 docs
 *.md
 .vscode
+mobile
+scripts
+.github

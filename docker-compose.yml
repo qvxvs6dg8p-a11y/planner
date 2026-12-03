@@ -6,7 +6,7 @@ services:
       DATABASE_PATH: /data/database.db
       TZ: Asia/Qyzylorda
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${PLANNER_API_PORT:-8000}:8000"
     volumes:
       - planner_data:/data
     healthcheck:
@@ -22,10 +22,15 @@ services:
       BACKEND_URL: http://backend:8000
       TZ: Asia/Qyzylorda
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:${PLANNER_UI_PORT:-8501}:8501"
     depends_on:
       backend:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
 
 volumes:
   planner_data:

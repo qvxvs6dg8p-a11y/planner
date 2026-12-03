@@ -28,6 +28,15 @@ class Subject(SQLModel, table=True):
     tasks: list["Task"] = Relationship(back_populates="subject")
 
 
+class StudentAccount(SQLModel, table=True):
+    __tablename__ = "student_account"
+
+    student_id: int = Field(primary_key=True, foreign_key="student.id")
+    username: str = Field(unique=True)
+    password_salt: str
+    password_hash: str
+
+
 class Task(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     title: str

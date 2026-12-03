@@ -12,3 +12,8 @@ venv/
 build/
 dist/
 .vscode/
+.gradle/
+mobile/.kotlin/
+mobile/local.properties
+*.apk
+load-result.json

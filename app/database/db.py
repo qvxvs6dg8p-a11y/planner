@@ -1,7 +1,9 @@
 import os
 from pathlib import Path
 
+from fastapi import Request
 from sqlalchemy import event
+from sqlalchemy.pool import NullPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.database import models  # Регистрирует таблицы до вызова create_all.
@@ -13,6 +15,8 @@ def make_engine(path):
     engine = create_engine(
         f"sqlite:///{Path(path).as_posix()}",
         connect_args={"check_same_thread": False},
+        poolclass=NullPool,
+        hide_parameters=True,
         echo=os.getenv("SQL_ECHO") == "1",
     )
 
@@ -29,9 +33,11 @@ engine = make_engine(os.getenv("DATABASE_PATH", DEFAULT_PATH))
 
 
 def init_db(bind=engine):
+    with bind.connect() as connection:
+        connection.exec_driver_sql("PRAGMA journal_mode=WAL")
     SQLModel.metadata.create_all(bind)
 
 
-def get_session():
-    with Session(engine) as session:
+def get_session(request: Request):
+    with Session(request.app.state.database) as session:
         yield session

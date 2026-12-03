@@ -13,12 +13,19 @@ st.set_page_config(page_title="Учебный планировщик", page_icon
 
 
 def api(method, path, **kwargs):
+    account = st.session_state.get("account")
+    headers = {"Authorization": f"Bearer {account['access_token']}"} if account else {}
     try:
-        response = requests.request(method, BASE_URL + path, timeout=5, **kwargs)
+        response = requests.request(method, BASE_URL + path, headers=headers, timeout=5, **kwargs)
         response.raise_for_status()
     except requests.HTTPError as error:
         code = error.response.status_code
-        if code == 404:
+        if code == 401 and account:
+            del st.session_state["account"]
+            saved("Сеанс завершён. Войдите снова.")
+        elif code == 401:
+            st.error("Проверьте логин и пароль.")
+        elif code == 404:
             st.error("Задача уже удалена. Обновите страницу.")
         elif code == 422:
             st.error("Проверьте название, даты и выбранные значения.")
@@ -91,14 +98,32 @@ def task_form(subjects, student_id, task=None):
 
 def main():
     st.title("Учебный планировщик")
-    students = {row["id"]: row["name"] for row in api("GET", "/students")}
+    if "notice" in st.session_state:
+        st.success(st.session_state.pop("notice"))
+    account = st.session_state.get("account")
+    if not account:
+        with st.form("login", clear_on_submit=True):
+            username = st.text_input("Логин", max_chars=64)
+            password = st.text_input("Пароль", type="password", max_chars=128)
+            if st.form_submit_button("Войти", type="primary"):
+                if username.strip() and password:
+                    st.session_state["account"] = api("POST", "/auth/login", json={
+                        "username": username.strip(), "password": password,
+                    })
+                    st.rerun()
+                st.error("Введите логин и пароль.")
+        return
     subjects = {row["id"]: row["name"] for row in api("GET", "/subjects")}
-    if not students or not subjects:
-        st.info("Для работы нужны студенты и дисциплины. Проверьте заполнение базы.")
+    if not subjects:
+        st.info("Для работы нужны дисциплины. Проверьте заполнение базы.")
         return
 
     st.sidebar.header("Мой план")
-    student = st.sidebar.selectbox("Студент", list(students), format_func=students.get)
+    student = account["student"]["id"]
+    st.sidebar.write(account["student"]["name"])
+    if st.sidebar.button("Выйти"):
+        del st.session_state["account"]
+        st.rerun()
     st.sidebar.divider()
     st.sidebar.subheader("Фильтры")
     subject = st.sidebar.selectbox("Дисциплина", [None, *subjects],
@@ -108,9 +133,6 @@ def main():
     start = st.sidebar.date_input("Срок с", value=None, format="DD.MM.YYYY")
     end = st.sidebar.date_input("Срок по", value=None, format="DD.MM.YYYY")
 
-    notice = st.empty()
-    if "notice" in st.session_state:
-        notice.success(st.session_state.pop("notice"))
     # Обзор показывает весь план студента, даже когда таблица отфильтрована.
     all_tasks = api("GET", "/tasks", params={"student_id": student})
     pending = [task for task in all_tasks if task["status"] != "Выполнена"]
@@ -158,8 +180,14 @@ def main():
     if tasks:
         st.subheader("Действия с задачей")
         by_id = {t["id"]: t for t in tasks}
-        task_id = st.selectbox("Выберите задачу", list(by_id), key=f"choice_{student}",
+        choice_key = f"choice_{student}"
+        # Порядок строк может измениться после PATCH. Восстанавливаем выбор по ID.
+        selection = st.session_state.get(f"selected_{student}")
+        options = sorted(by_id)
+        task_id = st.selectbox("Выберите задачу", options, key=choice_key,
+                               index=options.index(selection) if selection in by_id else 0,
                                format_func=lambda key: f"№{key} · {by_id[key]['title']}")
+        st.session_state[f"selected_{student}"] = task_id
         task = by_id[task_id]
         if task["description"]:
             st.text(task["description"])

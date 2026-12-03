@@ -70,9 +70,16 @@ def task_form(subjects, student_id, task=None):
         left, right = st.columns(2)
         subject = left.selectbox("Дисциплина", subject_ids, format_func=subjects.get,
                                  index=subject_ids.index(current.get("subject_id", subject_ids[0])))
-        due = right.date_input("Срок сдачи", value=date.fromisoformat(current["due_date"])
-                               if editing else date.today() + timedelta(days=1), format="DD.MM.YYYY",
-                               min_value=date.min, max_value=date.max)
+        initial_due = date.fromisoformat(current["due_date"]) if editing else date.today() + timedelta(days=1)
+        # Виджет Streamlit читает год из четырёх цифр на всех платформах.
+        # Старые записи с более ранним годом по-прежнему доступны в форме.
+        earliest_picker_date = date(1000, 1, 1)
+        legacy_due = initial_due < earliest_picker_date
+        if legacy_due:
+            due = right.text_input("Срок сдачи (ГГГГ-ММ-ДД)", value=initial_due.isoformat())
+        else:
+            due = right.date_input("Срок сдачи", value=initial_due, format="DD.MM.YYYY",
+                                   min_value=earliest_picker_date, max_value=date.max)
         priority = left.selectbox("Приоритет", PRIORITIES,
                                   index=PRIORITIES.index(current.get("priority", "Средний")))
         status = right.selectbox("Статус", STATUSES,
@@ -80,6 +87,12 @@ def task_form(subjects, student_id, task=None):
         submitted = st.form_submit_button("Сохранить изменения" if editing else "Создать задачу",
                                           type="primary")
     if submitted:
+        if legacy_due:
+            try:
+                due = date.fromisoformat(due)
+            except ValueError:
+                st.error("Введите существующую дату в формате ГГГГ-ММ-ДД.")
+                return
         if not title.strip() or due is None:
             st.error("Введите название задачи и выберите срок сдачи.")
             return

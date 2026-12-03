@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Учебный планировщик — мобильный прототип</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#17322b;background:#e9efe9;line-height:1.45}
+*{box-sizing:border-box}body{margin:0;padding:24px}
+main{width:min(100%,430px);min-height:690px;margin:auto;padding:24px;background:#f5f8f3;border:1px solid #c7dacf;border-radius:26px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+header strong{color:#166453}small{color:#4f655f}
+h1{font-size:31px;line-height:1.13;margin:0 0 6px}h2{font-size:20px;margin:22px 0 8px}
+p{margin:0 0 14px}label{display:grid;gap:4px;margin:0 0 12px;font-size:14px;font-weight:600}
+input,select,textarea,button{font:inherit;border-radius:10px}input,select,textarea{padding:10px;border:1px solid #abc6b7;background:white;color:#17322b}
+button{cursor:pointer;border:1px solid #abc6b7;background:white;color:#166453;padding:10px 13px;min-height:44px;font-weight:650}
+button.primary{border-color:#166453;background:#166453;color:white}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.card{width:100%;text-align:left;display:grid;gap:4px;margin:0 0 8px;color:#17322b}
+.stats{background:#e0eee3;color:#124d40;border-radius:12px;padding:12px;margin-top:12px;font-weight:650}
+.error{color:#94362c}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #419c82;outline-offset:2px}
+dialog{border:1px solid #abc6b7;border-radius:16px;max-width:320px}
+@media(max-width:450px){body{padding:0}main{min-height:100vh;border:0;border-radius:0;padding:20px}}
+</style>
+</head>
+<body>
+<main>
+  <header><strong>Учебный планировщик</strong><small>Прототип</small></header>
+  <section id="home">
+    <h1 tabindex="-1">Мой учебный план</h1>
+    <p class="stats" id="counts"></p>
+    <div class="actions"><button class="primary" data-go="list">Все задачи</button><button data-go="add">Добавить задачу</button></div>
+    <h2>Ближайшие сроки</h2>
+    <div id="upcoming"></div>
+  </section>
+  <section id="list" hidden>
+    <h1 tabindex="-1">Задачи</h1>
+    <div class="actions"><button data-go="home">На главную</button><button class="primary" data-go="add">Добавить задачу</button></div>
+    <label>Поиск по названию<input id="query" placeholder="Название задачи"></label>
+    <label>Сортировка<select id="order"><option value="due">По сроку</option><option value="priority">По приоритету</option><option value="title">По названию</option></select></label>
+    <div id="results" aria-live="polite"></div>
+  </section>
+  <section id="detail" hidden>
+    <h1 tabindex="-1">Карточка задачи</h1>
+    <h2 id="taskTitle"></h2>
+    <p id="taskMeta"></p><p id="taskDescription"></p>
+    <div class="actions"><button class="primary" data-go="edit">Редактировать</button><button id="complete">Отметить выполнение</button><button id="delete">Удалить задачу</button><button data-go="list">К списку</button></div>
+  </section>
+  <section id="add" hidden><h1 tabindex="-1">Новая задача</h1></section>
+  <section id="edit" hidden><h1 tabindex="-1">Редактирование</h1></section>
+  <template id="formTemplate">
+    <form>
+      <label>Название<input name="title" maxlength="160" required></label>
+      <label>Описание<textarea name="description" maxlength="3000" rows="2"></textarea></label>
+      <label>Дисциплина<select name="subject"><option>Базы данных</option><option>Программирование</option><option>Математический анализ</option></select></label>
+      <label>Срок<input name="due" type="date" required></label>
+      <label>Приоритет<select name="priority"><option>Низкий</option><option selected>Средний</option><option>Высокий</option></select></label>
+      <label>Статус<select name="status"><option>К выполнению</option><option>В работе</option><option>Выполнена</option></select></label>
+      <p class="error" aria-live="polite"></p>
+      <div class="actions"><button class="primary">Сохранить</button><button type="button" class="cancel">Отмена</button></div>
+    </form>
+  </template>
+  <dialog id="confirm">
+    <h2>Удалить задачу?</h2>
+    <p id="deleteLabel"></p>
+    <div class="actions"><button id="cancelDelete">Отмена</button><button class="primary" id="confirmDelete">Удалить</button></div>
+  </dialog>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const day = offset => {
+  const date = new Date();
+  date.setDate(date.getDate() + offset);
+  const fields = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
+  return fields.map(String).map(value => value.padStart(2, '0')).join('-');
+};
+const tasks = [
+  {id: 1, title: 'Сдать ER-диаграмму', description: 'Проверить связи сущностей.', subject: 'Базы данных', due: day(1), priority: 'Высокий', status: 'В работе'},
+  {id: 2, title: 'Разобрать циклы', description: 'Решить три задачи.', subject: 'Программирование', due: day(-2), priority: 'Средний', status: 'К выполнению'},
+  {id: 3, title: 'Решить интегралы', description: 'Вариант 4.', subject: 'Математический анализ', due: day(-3), priority: 'Низкий', status: 'Выполнена'},
+];
+const names = ['home', 'list', 'detail', 'add', 'edit'];
+const ranks = {'Высокий': 0, 'Средний': 1, 'Низкий': 2};
+let selected = 1;
+let nextId = 4;
+let addFrom = 'home';
+let screen = 'home';
+const current = () => tasks.find(task => task.id === selected);
+const byDue = (a, b) => a.due.localeCompare(b.due) || a.id - b.id;
+
+function renderCards(parent, rows, empty) {
+  parent.replaceChildren();
+  if (rows.length === 0) parent.textContent = empty;
+  rows.forEach(task => {
+    const button = document.createElement('button');
+    button.className = 'card';
+    const title = document.createElement('strong');
+    title.textContent = task.title;
+    const meta = document.createElement('small');
+    meta.textContent = [task.subject, task.due, task.status].join(' · ');
+    button.append(title, meta);
+    button.onclick = () => { selected = task.id; show('detail'); };
+    parent.append(button);
+  });
+}
+
+function refreshList() {
+  const query = byId('query').value.trim().toLocaleLowerCase('ru');
+  const sort = byId('order').value;
+  const compare = {
+    due: byDue,
+    priority: (a, b) => ranks[a.priority] - ranks[b.priority] || byDue(a, b),
+    title: (a, b) => a.title.localeCompare(b.title, 'ru') || a.id - b.id,
+  }[sort];
+  const rows = tasks.filter(task => task.title.toLocaleLowerCase('ru').includes(query)).sort(compare);
+  renderCards(byId('results'), rows, 'Задачи не найдены.');
+}
+
+function show(next) {
+  if (next === 'add') addFrom = screen;
+  screen = next;
+  names.forEach(name => { byId(name).hidden = name !== next; });
+  if (next === 'home') {
+    const pending = tasks.filter(task => task.status !== 'Выполнена');
+    byId('counts').textContent = 'Открыто: ' + pending.length + ' · Просрочено: ' + pending.filter(t => t.due < day(0)).length;
+    renderCards(byId('upcoming'), pending.filter(t => t.due >= day(0)).sort(byDue).slice(0, 3), 'Предстоящих сроков нет.');
+  }
+  if (next === 'list') refreshList();
+  if (next === 'detail') {
+    const task = current();
+    byId('taskTitle').textContent = task.title;
+    byId('taskMeta').textContent = [task.subject, task.due, task.priority, task.status].join(' · ');
+    byId('taskDescription').textContent = task.description;
+    byId('complete').hidden = task.status === 'Выполнена';
+  }
+  if (next === 'add' || next === 'edit') {
+    const form = byId(next).querySelector('form');
+    form.reset();
+    form.querySelector('.error').textContent = '';
+    const values = next === 'edit' ? current() : {due: day(1)};
+    Object.entries(values).forEach(([key, value]) => {
+      if (form.elements.namedItem(key)) form.elements.namedItem(key).value = value;
+    });
+  }
+  byId(next).querySelector('h1').focus();
+}
+
+for (const mode of ['add', 'edit']) {
+  byId(mode).append(byId('formTemplate').content.cloneNode(true));
+  const form = byId(mode).querySelector('form');
+  form.querySelector('.cancel').onclick = () => show(mode === 'edit' ? 'detail' : addFrom);
+  form.onsubmit = event => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    data.title = data.title.trim();
+    if (!data.title) {
+      form.querySelector('.error').textContent = 'Введите название задачи.';
+      return;
+    }
+    if (mode === 'add') {
+      selected = nextId++;
+      tasks.push({id: selected, ...data});
+    } else {
+      Object.assign(current(), data);
+    }
+    show('detail');
+  };
+}
+
+document.querySelectorAll('[data-go]').forEach(button => {button.onclick = () => show(button.dataset.go);});
+byId('query').oninput = refreshList;
+byId('order').onchange = refreshList;
+byId('complete').onclick = () => {current().status = 'Выполнена'; show('detail');};
+byId('delete').onclick = () => {byId('deleteLabel').textContent = current().title; byId('confirm').showModal();};
+byId('cancelDelete').onclick = () => byId('confirm').close();
+byId('confirmDelete').onclick = () => {
+  tasks.splice(tasks.findIndex(task => task.id === selected), 1);
+  byId('confirm').close();
+  show('list');
+};
+show('home');
+</script>
+</body>
+</html>

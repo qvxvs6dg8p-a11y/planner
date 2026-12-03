@@ -1,0 +1,8 @@
+<resources>
+    <item name="search" type="id" />
+    <item name="title_input" type="id" />
+    <item name="description_input" type="id" />
+    <item name="due_input" type="id" />
+    <item name="sort_order" type="id" />
+    <item name="form_message" type="id" />
+</resources>

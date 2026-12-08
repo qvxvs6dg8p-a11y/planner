@@ -1,4 +1,5 @@
 import socket
+from datetime import date, timedelta
 from threading import Thread
 import time
 
@@ -57,6 +58,7 @@ def test_sign_in_and_task_rerun(web, monkeypatch):
     sign_in(web, "wrong")
     assert any("Проверьте логин и пароль" in item.value for item in web.error)
     sign_in(web, PASSWORD)
+    widget(web.radio, "Навигация").set_value("tasks").run()
     assert not web.exception
     assert len(web.dataframe[0].value) == 3
 
@@ -84,5 +86,53 @@ def test_sign_in_and_task_rerun(web, monkeypatch):
 
 def test_sign_out(web):
     sign_in(web, PASSWORD)
-    widget(web.sidebar.button, "Выйти").click().run()
+    widget(web.radio, "Навигация").set_value("profile").run()
+    widget(web.button, "Выйти").click().run()
     assert not web.dataframe and widget(web.button, "Войти")
+
+
+def test_profile_update_and_password_change(web):
+    sign_in(web, PASSWORD)
+    widget(web.radio, "Навигация").set_value("profile").run()
+    widget(web.text_input, "Имя в профиле").set_value("Новое имя")
+    widget(web.button, "Сохранить имя").click().run()
+    assert any(item.value == "Новое имя" for item in web.text)
+
+    new_password = "new-web-password-456"
+    for current, confirmation, message in [
+        (PASSWORD, "different-password", "Новые пароли не совпадают."),
+        ("wrong-password", new_password, "Текущий пароль указан неверно."),
+    ]:
+        widget(web.text_input, "Текущий пароль").set_value(current)
+        widget(web.text_input, "Новый пароль").set_value(new_password)
+        widget(web.text_input, "Повтори новый пароль").set_value(confirmation)
+        widget(web.button, "Изменить пароль").click().run()
+        assert any(item.value == message for item in web.error)
+
+    widget(web.text_input, "Текущий пароль").set_value(PASSWORD)
+    widget(web.text_input, "Новый пароль").set_value(new_password)
+    widget(web.text_input, "Повтори новый пароль").set_value(new_password)
+    widget(web.button, "Изменить пароль").click().run()
+    assert widget(web.button, "Войти")
+    assert "account" not in web.session_state
+    assert any("Пароль изменён" in item.value for item in web.success)
+
+
+def test_week_selection_and_subject_progress(web):
+    sign_in(web, PASSWORD)
+    widget(web.radio, "Навигация").set_value("tasks").run()
+    today = date.today()
+    next_monday = today + timedelta(days=7 - today.weekday())
+    add = next(item for item in web.expander if item.label == "Добавить задачу")
+    widget(add.text_input, "Название").set_value("Практикум <SQL>")
+    widget(add.date_input, "Срок сдачи").set_value(next_monday)
+    widget(web.button, "Создать задачу").click().run()
+    widget(web.radio, "Навигация").set_value("schedule").run()
+    agenda = lambda: next(item.proto.body for item in web.get("html") if '<div class="planner-week">' in item.proto.body)
+    assert "Практикум" not in agenda()
+    widget(web.radio, "Период расписания").set_value("Следующая неделя").run()
+    assert "Практикум &lt;SQL&gt;" in agenda()
+    widget(web.radio, "Навигация").set_value("progress").run()
+    bars = [item.proto.text for item in web.get("progress")]
+    assert "Базы данных · выполнено 0 из 2" in bars
+    assert "Математический анализ · выполнено 1 из 1" in bars

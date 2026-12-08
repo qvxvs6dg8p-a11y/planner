@@ -1,0 +1,17 @@
+﻿[data-testid="stMainBlockContainer"] {max-width: 84rem; padding: 3.8rem clamp(1rem, 4vw, 4rem) 2rem}
+.stApp {color:#19283b;background:#f5f7fb;font-family:Inter,"Segoe UI",sans-serif}
+.st-key-section [role="radiogroup"] {display:flex;flex-wrap:wrap;gap:.4rem;padding:.6rem;border-bottom:1px solid #ccd5e2}
+.st-key-section label {padding:.4rem .65rem;border-radius:.4rem}
+.st-key-section label:has(input:checked) {background:#dce7f9;color:#193b67}
+[data-testid="stMetric"], [data-testid="stForm"] {background:#fff;border:1px solid #c8d2e1;border-radius:.65rem;padding:1rem}
+.planner-week {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8.3rem,100%),1fr));gap:.5rem}
+.planner-week section,.planner-month {background:#e9edf5;border-radius:.5rem;padding:.75rem;overflow-wrap:anywhere}
+.planner-week section.today {outline:2px solid #43648c}
+.planner-week small {display:block}
+.planner-week ul {list-style:none;padding:0}
+.planner-week li {background:white;border-left:3px solid #7086a5;padding:.5rem;margin-bottom:.4rem}
+.planner-month {max-width:38rem;margin:1.3rem 0}
+.planner-month .grid {display:grid;grid-template-columns:repeat(7,1fr);text-align:center;line-height:2.2}
+.planner-month strong {background:#ccd9ed;border-radius:.35rem}
+.planner-footer {margin-top:2rem;padding:1rem 0;border-top:1px solid #c9d4e3;color:#42536b;font-size:.86rem}
+

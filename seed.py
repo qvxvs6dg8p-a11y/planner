@@ -16,7 +16,7 @@ def seed_demo(bind=engine):
             return False
 
         students = [Student(name=name) for name in
-                    ["Нурболат Арайлым", "Алихан Серик", "Дана Омарова"]]
+                    ["Студент 1", "Студент 2", "Студент 3"]]
         subjects = [Subject(name=name) for name in
                     ["Базы данных", "Программирование", "Математический анализ"]]
         session.add_all(students + subjects)

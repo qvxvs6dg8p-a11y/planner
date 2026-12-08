@@ -1,10 +1,12 @@
 from datetime import date
+from typing import Annotated
+from pydantic import BaseModel, StringConstraints
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import func
+from sqlalchemy import func, text
 from sqlmodel import select
 
 from app.auth import Database, Owner
-from app.database.models import Status, Student, Subject, Task
+from app.database.models import Activity, Status, Student, Subject, Task
 from app.schemas import DirectoryEntry, TaskCreate, TaskRead, TaskUpdate
 
 router = APIRouter()
@@ -30,6 +32,39 @@ def students(session: Database, owner: Owner):
 @router.get("/subjects", response_model=list[DirectoryEntry], tags=["Справочники"])
 def subjects(session: Database, _owner: Owner):
     return session.exec(select(Subject).order_by(Subject.id)).all()
+
+
+class SubjectCreate(BaseModel):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+
+
+@router.post("/subjects", response_model=DirectoryEntry, status_code=201, tags=["Справочники"])
+def create_subject(data: SubjectCreate, session: Database, _owner: Owner):
+    session.execute(text("BEGIN IMMEDIATE"))
+    existing = session.exec(select(Subject).where(func.casefold(Subject.name) == data.name.casefold())).first()
+    if existing:
+        raise HTTPException(409, "Такая дисциплина уже есть.")
+    subject = Subject(name=data.name)
+    session.add(subject)
+    session.add(Activity(student_id=_owner, operation="subject.create", status=201))
+    session.commit()
+    session.refresh(subject)
+    return subject
+
+
+@router.get("/recommendation", response_model=TaskRead | None, tags=["Задачи"])
+def recommendation(session: Database, owner: Owner):
+    pending = session.exec(select(Task).where(Task.student_id == owner, Task.status != Status.done)).all()
+    today = date.today()
+    importance = {"Высокий": 1, "Средний": 0.5, "Низкий": 0}
+
+    def rank(task):
+        days = (task.due_date - today).days
+        urgency = 1 - min(max(days, 0), 14) / 14
+        score = 0.6 * urgency + 0.4 * importance[task.priority.value]
+        return (-score, task.due_date, task.id)
+
+    return min(pending, key=rank, default=None)
 
 
 @router.get("/tasks", response_model=list[TaskRead], tags=["Задачи"])
@@ -71,6 +106,8 @@ def create_task(data: TaskCreate, session: Database, owner: Owner):
     check_links(session, data.model_dump(), owner)
     task = Task.model_validate(data)
     session.add(task)
+    session.add(Activity(student_id=owner, operation="task.create", status=201,
+                         total_delta=1, done_delta=int(task.status == Status.done)))
     session.commit()
     session.refresh(task)
     return task
@@ -81,7 +118,10 @@ def update_task(id: int, data: TaskUpdate, session: Database, owner: Owner):
     task = find_task(session, id, owner)
     changes = data.model_dump(exclude_unset=True)
     check_links(session, changes, owner)
+    was_done = task.status == Status.done
     task.sqlmodel_update(changes)
+    session.add(Activity(student_id=owner, operation="task.update", status=200,
+                         done_delta=int(task.status == Status.done) - int(was_done)))
     session.add(task)
     session.commit()
     session.refresh(task)
@@ -91,5 +131,7 @@ def update_task(id: int, data: TaskUpdate, session: Database, owner: Owner):
 @router.delete("/tasks/{id}", status_code=204, tags=["Задачи"])
 def delete_task(id: int, session: Database, owner: Owner):
     task = find_task(session, id, owner)
+    session.add(Activity(student_id=owner, operation="task.delete", status=204,
+                         total_delta=-1, done_delta=-int(task.status == Status.done)))
     session.delete(task)
     session.commit()

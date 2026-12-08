@@ -42,12 +42,38 @@ def payload(client):
     }
 
 
+def test_password_change_revokes_existing_session(client):
+    new_password = "changed-test-password-123"
+    assert client.put("/auth/password", json={
+        "current_password": PASSWORD, "new_password": new_password,
+    }).status_code == 204
+    assert client.get("/tasks").status_code == 401
+    login = {"username": "student-one", "password": PASSWORD}
+    assert client.post("/auth/login", json=login).status_code == 401
+    login["password"] = new_password
+    assert client.post("/auth/login", json=login).status_code == 200
+
+
 def test_get_list(client):
     response = client.get("/tasks")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
     assert len(response.json()) == 3
     assert {task["student_id"] for task in response.json()} == {1}
+
+
+def test_new_subject_and_recommendation(client, payload):
+    result = client.post("/subjects", json={"name": " Физика "})
+    assert result.status_code == 201
+    subject = result.json()
+    assert subject["name"] == "Физика"
+    assert subject in client.get("/subjects").json()
+    assert client.post("/subjects", json={"name": "физика"}).status_code == 409
+    for task in client.get("/tasks").json():
+        client.patch(f"/tasks/{task['id']}", json={"status": "Выполнена"})
+    assert client.get("/recommendation").json() is None
+    task = client.post("/tasks", json={**payload, "subject_id": subject["id"]}).json()
+    assert client.get("/recommendation").json()["id"] == task["id"]
 
 
 def test_create_and_read(client, payload):

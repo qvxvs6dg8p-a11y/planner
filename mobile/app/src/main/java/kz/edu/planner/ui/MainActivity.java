@@ -38,7 +38,7 @@ import kz.edu.planner.domain.Task;
 public final class MainActivity extends Activity {
     private static final int INK = 0xff17322b;
     private static final int MUTED = 0xff4f655f;
-    private static final int GREEN = 0xff166453;
+    private static final int GREEN = 0xff355887;
     private static final int PAPER = 0xfff5f8f3;
     private static final int PANEL = 0xffffffff;
     private static final int LINE = 0xffd2e2d8;
@@ -209,6 +209,8 @@ public final class MainActivity extends Activity {
                 .limit(3).collect(Collectors.toList());
         if (upcoming.isEmpty()) add(content, text("Предстоящих сроков нет.", 16, MUTED, false), 8);
         for (Task task : upcoming) taskCard(content, task);
+        action(content, "Серверный аккаунт", false, () -> startActivity(
+                new android.content.Intent(this, AccountActivity.class)));
     }
 
     private void list() {

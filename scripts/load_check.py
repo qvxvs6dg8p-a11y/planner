@@ -1,5 +1,6 @@
 """Repeatable read workload against a disposable, loopback-only planner."""
 import argparse
+from contextlib import closing
 import asyncio
 from collections import Counter
 import json
@@ -12,6 +13,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from statistics import mean
+import sqlite3
+import psutil
 
 import httpx
 from sqlmodel import Session
@@ -50,7 +54,7 @@ def wait_until_ready(client, process):
     raise RuntimeError("Uvicorn did not answer on localhost")
 
 
-async def workload(url, token, users, cycles, timeout):
+async def workload(url, token, users, cycles, timeout, duration, process):
     limits = httpx.Limits(max_connections=users, max_keepalive_connections=users)
     headers = {"Authorization": f"Bearer {token}"}
     targets = (
@@ -63,28 +67,45 @@ async def workload(url, token, users, cycles, timeout):
     ) as client:
         async def user():
             observations = []
-            for endpoint, params in targets * cycles:
+            while (time.perf_counter() < started_stage + duration if duration else len(observations) < cycles * len(targets)):
+                endpoint, params = targets[len(observations) % len(targets)]
                 started = time.perf_counter()
                 try:
                     result = str((await client.get(endpoint, params=params)).status_code)
                 except httpx.RequestError as error:
                     result = type(error).__name__
                 observations.append((result, (time.perf_counter() - started) * 1000))
+                if duration:
+                    await asyncio.sleep(0.5)
             return observations
 
-        started = time.perf_counter()
+        started_stage = time.perf_counter()
+        server = psutil.Process(process.pid)
+        resources = []
+        async def monitor():
+            while True:
+                processes = [server, *server.children(recursive=True)]
+                resources.append((sum(sum(p.cpu_times()[:2]) for p in processes),
+                                  sum(p.memory_info().rss for p in processes)))
+                await asyncio.sleep(1)
+        monitor_task = asyncio.create_task(monitor())
         batches = await asyncio.gather(*(user() for _ in range(users)))
+        monitor_task.cancel()
         rows = [row for batch in batches for row in batch]
-    elapsed = time.perf_counter() - started
+    elapsed = time.perf_counter() - started_stage
     latencies = sorted(ms for _, ms in rows)
     return dict(
         users=users, requests=len(rows), results=dict(Counter(code for code, _ in rows)),
         p95_ms=round(latencies[math.ceil(0.95 * len(rows)) - 1], 1),
         max_ms=round(latencies[-1], 1), elapsed_seconds=round(elapsed, 2),
+        mean_ms=round(mean(latencies), 1), rps=round(len(rows)/elapsed, 2),
+        error_percent=round(100*sum(code != "200" for code, _ in rows)/len(rows), 3),
+        cpu_percent=round(100*(resources[-1][0]-resources[0][0])/elapsed, 1),
+        peak_ram_mib=round(max(r[1] for r in resources)/2**20, 1),
     )
 
 
-def run(levels, cycles, timeout):
+def run(levels, cycles, timeout, timed=False):
     with tempfile.TemporaryDirectory(prefix="planner-load-") as directory:
         path = Path(directory) / "test.db"
         bind = make_engine(path)
@@ -107,21 +128,30 @@ def run(levels, cycles, timeout):
                 response = client.post("/auth/login", json={"username": "load-user", "password": password})
                 response.raise_for_status()
                 token = response.json()["access_token"]
-            return [asyncio.run(workload(url, token, level, cycles, timeout)) for level in levels]
+            rows = []
+            for level in levels:
+                duration = {5:60,20:120,50:180,100:180,150:180}[level] if timed else 0
+                row = asyncio.run(workload(url, token, level, cycles, timeout, duration, process))
+                with closing(sqlite3.connect(path)) as db:
+                    row["integrity"] = db.execute("pragma integrity_check").fetchone()[0]
+                rows.append(row)
+                print(json.dumps(row), flush=True)
+            return rows
         finally:
             stop_process(process)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--users", nargs="+", type=int, default=[5, 20, 50, 100])
+    parser.add_argument("--users", nargs="+", type=int, default=[5, 20, 50, 100, 150])
+    parser.add_argument("--timed", action="store_true")
     parser.add_argument("--cycles", type=int, default=3)
     parser.add_argument("--timeout", type=float, default=5)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if min(args.users) < 1 or args.cycles < 1 or not args.timeout > 0:
         parser.error("Users, cycles and timeout must be positive")
-    results = run(args.users, args.cycles, args.timeout)
+    results = run(args.users, args.cycles, args.timeout, args.timed)
     report = json.dumps(results, indent=2)
     print(report)
     if args.output:

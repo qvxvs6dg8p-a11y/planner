@@ -42,8 +42,8 @@ PNG показывает три предметные сущности ЛР №1�
 **1. Откройте проект.** Если файлы уже на ноутбуке, откройте папку проекта в VS Code и выберите «Терминал → Создать терминал». Команды ниже выполняются в PowerShell из папки с этим README. Для клонирования опубликованной ветки используйте фактический адрес репозитория.
 
 ```powershell
-git clone https://github.com/qvxvs6dg8p-a11y/prikladnoeprog.git
-Set-Location prikladnoeprog
+git clone https://github.com/qvxvs6dg8p-a11y/planner.git
+Set-Location planner
 ```
 
 **2. Запустите оба сервиса через Docker.** Если локальные серверы уже запущены, остановите их клавишами Ctrl+C в обоих терминалах.
@@ -106,7 +106,7 @@ python -m venv .venv
 
 ### Репозиторий GitHub
 
-Публичный репозиторий содержит README, ER-схему и историю. Результаты публикуемых запусков workflow отображаются на вкладке Actions. [Репозиторий](https://github.com/qvxvs6dg8p-a11y/prikladnoeprog) · [GitHub Actions](https://github.com/qvxvs6dg8p-a11y/prikladnoeprog/actions)
+Публичный репозиторий содержит README, ER-схему и историю. Результаты публикуемых запусков workflow отображаются на вкладке Actions. [Репозиторий](https://github.com/qvxvs6dg8p-a11y/planner) · [GitHub Actions](https://github.com/qvxvs6dg8p-a11y/planner/actions)
 
 ## 5. Запуск тестов
 
@@ -139,4 +139,4 @@ python -m venv .venv
 - [Запуск и сценарий защиты](DEFENSE.md) · [Вход администратора](docs/ADMIN_GUIDE.md) · [Запуск Android](mobile/README.md)
 - [Архитектура](docs/ARCHITECTURE.md) · [База](docs/DATABASE.md) · [API](docs/API_DOCUMENTATION.md) · [Навигация](docs/USER_FLOW.md) · [Формулы](docs/CALCULATIONS.md)
 - [Тест-кейсы](docs/TEST_CASES.md) · [Результаты](docs/TEST_REPORT.md) · [Нагрузка](docs/LOAD_TEST_REPORT.md) · [Безопасность](docs/SECURITY_REPORT.md) · [Ошибки и исправления](docs/BUG_REPORT.md)
-- [GitHub Actions](docs/CI_CD.md) · [Соответствие заданию](docs/LAB_REQUIREMENTS.md) · [Итоговый отчёт Word](docs/Итоговый%20отчёт%20—%20Учебный%20планировщик.docx)
+- [GitHub Actions](docs/CI_CD.md) · [Соответствие заданию](docs/LAB_REQUIREMENTS.md) · [Итоговый отчёт Word](docs/Итоговый%20отчёт%20—%20Учебный%20планировщик.docx) · [Қазақша қорғау есебі (ER-диаграммалармен)](docs/Оқу%20тапсырмаларын%20жоспарлаушы%20—%20қорғау%20есебі.docx)

@@ -1,0 +1,1 @@
+PASS: 001 + fixture + 002 + repeated 001/002. Six tables, original row preserved, no foreign key violations.

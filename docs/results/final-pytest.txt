@@ -1,0 +1,21 @@
+.............................                                            [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\starlette\testclient.py:51
+  [home]\OneDrive\Desktop\������ ��������\.venv\Lib\site-packages\starlette\testclient.py:51: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+tests/test_api.py::test_new_subject_and_recommendation
+tests/test_api.py::test_new_subject_and_recommendation
+tests/test_api.py::test_new_subject_and_recommendation
+tests/test_api.py::test_patch_persists_only_requested_fields
+tests/test_api.py::test_patch_persists_only_requested_fields
+tests/test_api.py::test_seed_preserves_user_changes
+tests/test_api.py::test_rollback_after_flush
+tests/test_management.py::test_actual_history
+tests/test_web.py::test_sign_in_and_task_rerun
+  [home]\OneDrive\Desktop\������ ��������\.venv\Lib\site-packages\sqlmodel\_compat.py:106: PydanticDeprecatedSince211: Accessing the 'model_fields' attribute on the instance is deprecated. Instead, you should access this attribute from the model class. Deprecated in Pydantic V2.11 to be removed in V3.0.
+    return model.model_fields
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: [home]\OneDrive\Desktop\������ ��������\docs\results\final-pytest.xml -
+29 passed, 10 warnings in 27.18s

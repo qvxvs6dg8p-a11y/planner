@@ -25,3 +25,20 @@ adb -s emulator-5554 shell am instrument -w kz.edu.planner.test/androidx.test.ru
 APK находится в `app/build/outputs/apk/debug/app-debug.apk`. Для установки отдельного APK можно выполнить `adb install -r app/build/outputs/apk/debug/app-debug.apk` на подключённом тестовом устройстве. Espresso очищает базу приложения перед каждым сценарием, поэтому инструментальные тесты запускайте на тестовом устройстве или эмуляторе.
 
 [Архитектура и прототип](../docs/mobile-design.md) · [Протокол тестирования и защита](../docs/mobile-qa.md)
+
+## Показ общего с сайтом плана
+
+1. Запустите FastAPI на ноутбуке. Оставьте терминал открытым.
+2. Запустите эмулятор в Android Studio → Device Manager. В новом PowerShell из корня проекта выполните команды ниже. При использовании готового стенда на порту 8010 замените правую часть `tcp:8000` на `tcp:8010`.
+3. На главной приложения нажмите «Серверный аккаунт». Войдите под тем же пользователем, что и на сайте. Создайте задачу и откройте «Задачи» на сайте. После выхода для доступа к плану потребуется вход.
+4. Для автономной работы откройте главный экран приложения. Локальные задачи хранятся в SQLite телефона отдельно от серверных.
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools/adb.exe"
+& $adb devices
+& $adb reverse tcp:8000 tcp:8000
+& $adb install -r mobile/app/build/outputs/apk/debug/app-debug.apk
+& $adb shell am start -n kz.edu.planner/.ui.MainActivity
+```
+
+Сетевой инструментальный тест создаёт временный аккаунт. Перенаправьте порт на выделенный **тестовый** API, установите тестовый APK и выполните `adb shell am instrument -w -e serverTest true -e class kz.edu.planner.ui.ServerPlanTest kz.edu.planner.test/androidx.test.runner.AndroidJUnitRunner`.

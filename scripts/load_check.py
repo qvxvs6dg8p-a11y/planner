@@ -35,7 +35,13 @@ def stop_process(process):
     if process.poll() is not None:
         return
     if os.name == "nt":
-        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True)
+        children = psutil.Process(process.pid).children(recursive=True)
+        for child in reversed(children):
+            try:
+                child.terminate()
+            except psutil.NoSuchProcess:
+                continue
+        psutil.wait_procs(children, timeout=10)
     if process.poll() is None:
         process.terminate()
     process.wait(timeout=10)
@@ -105,7 +111,7 @@ async def workload(url, token, users, cycles, timeout, duration, process):
     )
 
 
-def run(levels, cycles, timeout, timed=False):
+def run(levels, cycles, timeout, timed=False, output=None):
     with tempfile.TemporaryDirectory(prefix="planner-load-") as directory:
         path = Path(directory) / "test.db"
         bind = make_engine(path)
@@ -136,6 +142,8 @@ def run(levels, cycles, timeout, timed=False):
                     row["integrity"] = db.execute("pragma integrity_check").fetchone()[0]
                 rows.append(row)
                 print(json.dumps(row), flush=True)
+                if output:
+                    output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
             return rows
         finally:
             stop_process(process)
@@ -151,11 +159,9 @@ def main():
     args = parser.parse_args()
     if min(args.users) < 1 or args.cycles < 1 or not args.timeout > 0:
         parser.error("Users, cycles and timeout must be positive")
-    results = run(args.users, args.cycles, args.timeout, args.timed)
+    results = run(args.users, args.cycles, args.timeout, args.timed, args.output)
     report = json.dumps(results, indent=2)
     print(report)
-    if args.output:
-        args.output.write_text(report + "\n", encoding="utf-8")
     return int(any(row["results"].get("200", 0) != row["requests"] for row in results))
 
 

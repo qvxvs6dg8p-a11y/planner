@@ -1,0 +1,1 @@
+PASS. Reverse mapping removed from test emulator. Server login displayed failure and recovery button. Recovery returned to the login form.

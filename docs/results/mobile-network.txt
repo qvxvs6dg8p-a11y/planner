@@ -1,0 +1,8 @@
+
+kz.edu.planner.ui.ServerPlanTest:.
+
+Time: 1.518
+
+OK (1 test)
+
+

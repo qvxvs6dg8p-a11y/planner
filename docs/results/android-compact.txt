@@ -1,0 +1,8 @@
+
+kz.edu.planner.ui.PlannerUiTest:...........
+
+Time: 39.314
+
+OK (11 tests)
+
+

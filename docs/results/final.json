@@ -1,0 +1,82 @@
+[
+    {
+        "users":  150,
+        "requests":  31222,
+        "results":  {
+                        "200":  31222
+                    },
+        "p95_ms":  1405.1,
+        "max_ms":  8017.4,
+        "elapsed_seconds":  180.71,
+        "mean_ms":  359.2,
+        "rps":  172.77,
+        "error_percent":  0.0,
+        "cpu_percent":  60.4,
+        "peak_ram_mib":  93.7,
+        "integrity":  "ok"
+    },
+    {
+        "users":  100,
+        "requests":  29231,
+        "results":  {
+                        "200":  29231
+                    },
+        "p95_ms":  436.4,
+        "max_ms":  4504.9,
+        "elapsed_seconds":  180.58,
+        "mean_ms":  118.6,
+        "rps":  161.87,
+        "error_percent":  0.0,
+        "cpu_percent":  65.4,
+        "peak_ram_mib":  91.1,
+        "integrity":  "ok"
+    },
+    {
+        "users":  50,
+        "requests":  16489,
+        "results":  {
+                        "200":  16489
+                    },
+        "p95_ms":  110.6,
+        "max_ms":  692.0,
+        "elapsed_seconds":  180.5,
+        "mean_ms":  48.3,
+        "rps":  91.35,
+        "error_percent":  0.0,
+        "cpu_percent":  40.4,
+        "peak_ram_mib":  89.7,
+        "integrity":  "ok"
+    },
+    {
+        "users":  20,
+        "requests":  4457,
+        "results":  {
+                        "200":  4457
+                    },
+        "p95_ms":  82.1,
+        "max_ms":  166.8,
+        "elapsed_seconds":  120.54,
+        "mean_ms":  39.4,
+        "rps":  36.98,
+        "error_percent":  0.0,
+        "cpu_percent":  19.3,
+        "peak_ram_mib":  86.7,
+        "integrity":  "ok"
+    },
+    {
+        "users":  5,
+        "requests":  555,
+        "results":  {
+                        "200":  555
+                    },
+        "p95_ms":  59.5,
+        "max_ms":  85.8,
+        "elapsed_seconds":  60.0,
+        "mean_ms":  38.1,
+        "rps":  9.25,
+        "error_percent":  0.0,
+        "cpu_percent":  7.1,
+        "peak_ram_mib":  85.4,
+        "integrity":  "ok"
+    }
+]

@@ -1,0 +1,4 @@
+# Автоматизация
+Workflow .github/workflows/verify.yml запускается при push и pull request. Первое задание устанавливает Python, проверяет зависимости, выполняет статический анализ, pytest и проверку двух сервисов Compose с перезапуском. Второе собирает Android APK и выполняет JVM-тесты. История запусков доступна в [GitHub Actions](https://github.com/qvxvs6dg8p-a11y/prikladnoeprog/actions). Для текущего результата используйте статус конкретного коммита. Локальный регрессионный прогон и исправление подтверждены XML в docs/results.
+
+[Проверка исходного кода 8fd62de](https://github.com/qvxvs6dg8p-a11y/prikladnoeprog/actions/runs/47975947352) успешно завершила оба задания. Для сравнения доступны [предыдущий неуспешный запуск](https://github.com/qvxvs6dg8p-a11y/prikladnoeprog/actions/runs/47130139768) и [успешный повтор](https://github.com/qvxvs6dg8p-a11y/prikladnoeprog/actions/runs/47130657226).

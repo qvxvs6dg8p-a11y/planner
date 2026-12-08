@@ -1,0 +1,164 @@
+[
+  {
+    "route": "dashboard",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "schedule",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "progress",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "tasks",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "analytics",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "profile",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "settings",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "subjects",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "admin",
+    "width": 1366,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "dashboard",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "schedule",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "progress",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "tasks",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "analytics",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "profile",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "settings",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "subjects",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "admin",
+    "width": 768,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "dashboard",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "schedule",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "progress",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "tasks",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "analytics",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "profile",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "settings",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "subjects",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  },
+  {
+    "route": "admin",
+    "width": 390,
+    "status": "PASS",
+    "overflow": false
+  }
+]

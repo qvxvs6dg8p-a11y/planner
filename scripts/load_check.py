@@ -103,6 +103,8 @@ async def workload(url, token, users, cycles, timeout, duration, process):
     return dict(
         users=users, requests=len(rows), results=dict(Counter(code for code, _ in rows)),
         p95_ms=round(latencies[math.ceil(0.95 * len(rows)) - 1], 1),
+        p99_ms=round(latencies[math.ceil(0.99 * len(rows)) - 1], 1),
+        errors=sum(code != "200" for code, _ in rows),
         max_ms=round(latencies[-1], 1), elapsed_seconds=round(elapsed, 2),
         mean_ms=round(mean(latencies), 1), rps=round(len(rows)/elapsed, 2),
         error_percent=round(100*sum(code != "200" for code, _ in rows)/len(rows), 3),
@@ -136,7 +138,7 @@ def run(levels, cycles, timeout, timed=False, output=None):
                 token = response.json()["access_token"]
             rows = []
             for level in levels:
-                duration = {5:60,20:120,50:180,100:180,150:180}[level] if timed else 0
+                duration = (60 if level <= 10 else 120 if level <= 25 else 180) if timed else 0
                 row = asyncio.run(workload(url, token, level, cycles, timeout, duration, process))
                 with closing(sqlite3.connect(path)) as db:
                     row["integrity"] = db.execute("pragma integrity_check").fetchone()[0]

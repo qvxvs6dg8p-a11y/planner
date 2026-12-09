@@ -1,12 +1,12 @@
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 from pydantic import BaseModel, StringConstraints
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import func, text
+from sqlalchemy import case, func, text
 from sqlmodel import select
 
 from app.auth import Database, Owner
-from app.database.models import Activity, Status, Student, Subject, Task
+from app.database.models import Activity, Priority, Status, Student, Subject, Task
 from app.schemas import DirectoryEntry, TaskCreate, TaskRead, TaskUpdate
 
 router = APIRouter()
@@ -77,6 +77,8 @@ def list_tasks(
     status: Status | None = None,
     due_from: date | None = None,
     due_to: date | None = None,
+    sort: Literal["due_date", "title", "priority"] = "due_date",
+    descending: bool = False,
 ):
     if due_from and due_to and due_from > due_to:
         raise HTTPException(422, "Начало периода позже конца.")
@@ -93,7 +95,9 @@ def list_tasks(
         query = query.where(Task.due_date >= due_from)
     if due_to:
         query = query.where(Task.due_date <= due_to)
-    return session.exec(query.order_by(Task.due_date, Task.id)).all()
+    priorities = case((Task.priority == Priority.high, 3), (Task.priority == Priority.normal, 2), else_=1)
+    order = {"due_date": Task.due_date, "title": func.casefold(Task.title), "priority": priorities}[sort]
+    return session.exec(query.order_by(order.desc() if descending else order, Task.id)).all()
 
 
 @router.get("/tasks/{id}", response_model=TaskRead, tags=["Задачи"])

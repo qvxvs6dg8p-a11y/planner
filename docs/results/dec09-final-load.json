@@ -1,0 +1,92 @@
+[
+  {
+    "users": 10,
+    "requests": 900,
+    "results": {
+      "200": 900
+    },
+    "p95_ms": 47.6,
+    "p99_ms": 66.7,
+    "errors": 0,
+    "max_ms": 81.2,
+    "elapsed_seconds": 3.04,
+    "mean_ms": 32.5,
+    "rps": 296.5,
+    "error_percent": 0.0,
+    "cpu_percent": 96.3,
+    "peak_ram_mib": 79.0,
+    "integrity": "ok"
+  },
+  {
+    "users": 25,
+    "requests": 2250,
+    "results": {
+      "200": 2250
+    },
+    "p95_ms": 339.2,
+    "p99_ms": 589.1,
+    "errors": 0,
+    "max_ms": 1024.8,
+    "elapsed_seconds": 10.83,
+    "mean_ms": 114.0,
+    "rps": 207.7,
+    "error_percent": 0.0,
+    "cpu_percent": 66.6,
+    "peak_ram_mib": 83.7,
+    "integrity": "ok"
+  },
+  {
+    "users": 50,
+    "requests": 4500,
+    "results": {
+      "200": 4500
+    },
+    "p95_ms": 753.4,
+    "p99_ms": 1240.7,
+    "errors": 0,
+    "max_ms": 3196.8,
+    "elapsed_seconds": 24.99,
+    "mean_ms": 258.8,
+    "rps": 180.04,
+    "error_percent": 0.0,
+    "cpu_percent": 59.1,
+    "peak_ram_mib": 87.1,
+    "integrity": "ok"
+  },
+  {
+    "users": 100,
+    "requests": 9000,
+    "results": {
+      "200": 9000
+    },
+    "p95_ms": 2177.2,
+    "p99_ms": 3537.7,
+    "errors": 0,
+    "max_ms": 7393.7,
+    "elapsed_seconds": 64.98,
+    "mean_ms": 696.4,
+    "rps": 138.51,
+    "error_percent": 0.0,
+    "cpu_percent": 53.5,
+    "peak_ram_mib": 90.7,
+    "integrity": "ok"
+  },
+  {
+    "users": 150,
+    "requests": 13500,
+    "results": {
+      "200": 13500
+    },
+    "p95_ms": 3925.3,
+    "p99_ms": 6396.3,
+    "errors": 0,
+    "max_ms": 13985.2,
+    "elapsed_seconds": 115.02,
+    "mean_ms": 1213.7,
+    "rps": 117.37,
+    "error_percent": 0.0,
+    "cpu_percent": 51.0,
+    "peak_ram_mib": 98.3,
+    "integrity": "ok"
+  }
+]

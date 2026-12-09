@@ -1,0 +1,74 @@
+[
+  {
+    "role": "user",
+    "width": 390,
+    "pages": [
+      "dashboard",
+      "tasks",
+      "schedule",
+      "analytics"
+    ],
+    "roleMenu": true,
+    "calendar": true
+  },
+  {
+    "role": "user",
+    "width": 768,
+    "pages": [
+      "dashboard",
+      "tasks",
+      "schedule",
+      "analytics"
+    ],
+    "roleMenu": true,
+    "calendar": true
+  },
+  {
+    "role": "user",
+    "width": 1366,
+    "pages": [
+      "dashboard",
+      "tasks",
+      "schedule",
+      "analytics"
+    ],
+    "roleMenu": true,
+    "calendar": true
+  },
+  {
+    "role": "admin",
+    "width": 390,
+    "pages": [
+      "dashboard",
+      "tasks",
+      "schedule",
+      "analytics"
+    ],
+    "roleMenu": true,
+    "calendar": true
+  },
+  {
+    "role": "admin",
+    "width": 768,
+    "pages": [
+      "dashboard",
+      "tasks",
+      "schedule",
+      "analytics"
+    ],
+    "roleMenu": true,
+    "calendar": true
+  },
+  {
+    "role": "admin",
+    "width": 1366,
+    "pages": [
+      "dashboard",
+      "tasks",
+      "schedule",
+      "analytics"
+    ],
+    "roleMenu": true,
+    "calendar": true
+  }
+]

@@ -62,6 +62,22 @@ def test_get_list(client):
     assert {task["student_id"] for task in response.json()} == {1}
 
 
+def test_task_order_and_validation(client):
+    def get_sorted(**params):
+        response = client.get("/tasks", params=params)
+        assert response.status_code == 200
+        return response.json()
+
+    assert [row["priority"] for row in get_sorted(sort="priority", descending=True)] == [
+        "Высокий", "Средний", "Низкий",
+    ]
+    titles = [row["title"] for row in get_sorted(sort="title")]
+    assert titles == sorted(titles, key=str.casefold)
+    assert [row["title"] for row in get_sorted(sort="title", descending=True)] == titles[::-1]
+    assert len(get_sorted(sort="title", search="интегралы")) == 1
+    assert client.get("/tasks", params={"sort": "unknown"}).status_code == 422
+
+
 def test_new_subject_and_recommendation(client, payload):
     result = client.post("/subjects", json={"name": " Физика "})
     assert result.status_code == 201
